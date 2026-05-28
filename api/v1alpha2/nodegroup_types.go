@@ -36,6 +36,12 @@ type NodeGroupSpec struct {
 	//+kubebuilder:validation:MaxItems=100
 	//+kubebuilder:validation:XValidation:rule="self.all(t, t.effect in ['NoSchedule', 'PreferNoSchedule', 'NoExecute'])",message="taint effect must be one of: NoSchedule, PreferNoSchedule, NoExecute"
 	Taints []corev1.Taint `json:"taints,omitempty"`
+	// StartupTaints are applied once when a node first matches this NodeGroup.
+	// Unlike Taints, they are NOT reapplied if removed by another controller (e.g. ztunnel).
+	//+optional
+	//+kubebuilder:validation:MaxItems=100
+	//+kubebuilder:validation:XValidation:rule="self.all(t, t.effect in ['NoSchedule', 'PreferNoSchedule', 'NoExecute'])",message="taint effect must be one of: NoSchedule, PreferNoSchedule, NoExecute"
+	StartupTaints []corev1.Taint `json:"startupTaints,omitempty"`
 }
 
 type NodeGroupStatus struct {
