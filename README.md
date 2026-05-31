@@ -10,6 +10,7 @@ A Kubernetes controller that automatically applies and persists labels and taint
 - [Usage](#usage)
   - [NodeGroup API Reference](#nodegroup-api-reference)
   - [Examples](#examples)
+  - [Startup Taints](#startup-taints)
 - [Development](#development)
 - [Architecture](#architecture)
 
@@ -81,6 +82,7 @@ kind: NodeGroup
 | `nodeGroupNames` | `[]string` | Node naming patterns for dynamic membership. A node is included if any segment of its name (split on `-`) matches one of these values. |
 | `labels` | `map[string]string` | Labels to apply to all member nodes. |
 | `taints` | `[]corev1.Taint` | Taints to apply to all member nodes. Each taint has `key`, `value` (optional), and `effect` (`NoSchedule`, `PreferNoSchedule`, or `NoExecute`). |
+| `startupTaints` | `[]corev1.Taint` | Taints applied **once** when a node first matches this group. Unlike `taints`, they are not reapplied if removed by another controller. See [Startup Taints](#startup-taints). |
 
 You can use `members`, `nodeGroupNames`, or both together — their results are combined.
 
@@ -145,6 +147,46 @@ spec:
       value: "true"
       effect: NoExecute
 ```
+
+#### Startup Taints
+
+Startup taints are applied once when a node first matches a `NodeGroup`, but are **not** reapplied if removed. This is useful when another component needs to remove the taint as a readiness signal — for example, Istio's ztunnel in ambient mode.
+
+The controller tracks which startup taints have been applied via the `k8s.elx.cloud/startup-taints-applied` annotation on each node. When a node is replaced (deleted and recreated), the annotation is gone and the startup taint is applied to the fresh node.
+
+**How it differs from `taints`:**
+
+| Behavior | `taints` | `startupTaints` |
+|----------|----------|-----------------|
+| Applied on match | Yes | Yes |
+| Reapplied if removed | Yes | No |
+| Cleaned up on NodeGroup deletion | Yes | Yes |
+| Reapplied on node replacement | Yes | Yes |
+
+**Example: Istio ambient mode (ztunnel readiness gate)**
+
+Prevent workloads from scheduling on a node before ztunnel is ready:
+
+```yaml
+apiVersion: k8s.elx.cloud/v1alpha2
+kind: NodeGroup
+metadata:
+  name: ambient-mesh-nodes
+spec:
+  nodeGroupNames:
+    - default
+  startupTaints:
+    - key: node.istio.io/ambient-not-ready
+      value: "true"
+      effect: NoSchedule
+```
+
+Flow:
+1. New node joins the cluster and matches the `default` node group name.
+2. Controller applies `node.istio.io/ambient-not-ready:NoSchedule` taint.
+3. ztunnel (which tolerates the taint) starts and becomes ready.
+4. ztunnel removes the taint — workloads can now schedule.
+5. Controller sees the taint was already applied (via annotation) and does **not** reapply it.
 
 #### Common operations
 
@@ -232,6 +274,10 @@ NodeGroup created/updated
                    ▼
              Apply taints to
              member nodes
+                   │
+                   ▼
+             Apply startup taints
+             (only if not previously applied)
 ```
 
 ### Watching Nodes
