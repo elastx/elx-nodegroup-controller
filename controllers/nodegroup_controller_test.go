@@ -292,7 +292,7 @@ var _ = Describe("NodeGroup controller", func() {
 					return false
 				}
 				annotations := node.GetAnnotations()
-				_, hasAnnotation := annotations["k8s.elx.cloud/startup-taints-applied"]
+				_, hasAnnotation := annotations[StartupTaintAnnotation]
 				return hasAnnotation
 			}, timeout, interval).Should(BeTrue())
 		})
@@ -338,7 +338,7 @@ var _ = Describe("NodeGroup controller", func() {
 				if annotations == nil {
 					return false
 				}
-				_, hasAnnotation := annotations["k8s.elx.cloud/startup-taints-applied"]
+				_, hasAnnotation := annotations[StartupTaintAnnotation]
 				return hasAnnotation
 			}, duration, interval).Should(BeTrue())
 		})
@@ -417,7 +417,7 @@ var _ = Describe("NodeGroup controller", func() {
 				}
 				annotations := node.GetAnnotations()
 				if annotations != nil {
-					if val, ok := annotations["k8s.elx.cloud/startup-taints-applied"]; ok && val != "" {
+					if val, ok := annotations[StartupTaintAnnotation]; ok && val != "" {
 						return false
 					}
 				}

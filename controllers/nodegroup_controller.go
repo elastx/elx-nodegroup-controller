@@ -39,7 +39,7 @@ import (
 const (
 	membersField           = ".spec.members"
 	finalizer              = "k8s.elx.cloud/finalizer"
-	startupTaintAnnotation = "k8s.elx.cloud/startup-taints-applied"
+	StartupTaintAnnotation = "k8s.elx.cloud/startup-taints-applied"
 )
 
 type NodeGroupReconciler struct {
@@ -148,7 +148,7 @@ func getAppliedStartupTaints(node *corev1.Node) map[string]struct{} {
 	if annotations == nil {
 		return result
 	}
-	val, ok := annotations[startupTaintAnnotation]
+	val, ok := annotations[StartupTaintAnnotation]
 	if !ok || val == "" {
 		return result
 	}
@@ -164,14 +164,14 @@ func setAppliedStartupTaints(node *corev1.Node, applied map[string]struct{}) {
 		annotations = make(map[string]string)
 	}
 	if len(applied) == 0 {
-		delete(annotations, startupTaintAnnotation)
+		delete(annotations, StartupTaintAnnotation)
 	} else {
 		keys := make([]string, 0, len(applied))
 		for k := range applied {
 			keys = append(keys, k)
 		}
 		sort.Strings(keys)
-		annotations[startupTaintAnnotation] = strings.Join(keys, ",")
+		annotations[StartupTaintAnnotation] = strings.Join(keys, ",")
 	}
 	node.SetAnnotations(annotations)
 }
