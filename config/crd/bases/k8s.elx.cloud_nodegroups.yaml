@@ -127,6 +127,44 @@ spec:
                   type: string
                 maxItems: 50
                 type: array
+              startupTaints:
+                description: |-
+                  StartupTaints are applied once when a node first matches this NodeGroup.
+                  Unlike Taints, they are NOT reapplied if removed by another controller (e.g. ztunnel).
+                items:
+                  description: |-
+                    The node this Taint is attached to has the "effect" on
+                    any pod that does not tolerate the Taint.
+                  properties:
+                    effect:
+                      description: |-
+                        Required. The effect of the taint on pods
+                        that do not tolerate the taint.
+                        Valid effects are NoSchedule, PreferNoSchedule and NoExecute.
+                      type: string
+                    key:
+                      description: Required. The taint key to be applied to a node.
+                      type: string
+                    timeAdded:
+                      description: |-
+                        TimeAdded represents the time at which the taint was added.
+                        It is only written for NoExecute taints.
+                      format: date-time
+                      type: string
+                    value:
+                      description: The taint value corresponding to the taint key.
+                      type: string
+                  required:
+                  - effect
+                  - key
+                  type: object
+                maxItems: 100
+                type: array
+                x-kubernetes-validations:
+                - message: 'taint effect must be one of: NoSchedule, PreferNoSchedule,
+                    NoExecute'
+                  rule: self.all(t, t.effect in ['NoSchedule', 'PreferNoSchedule',
+                    'NoExecute'])
               taints:
                 items:
                   description: |-
