@@ -41,6 +41,18 @@ spec:
           operator: Exists
         - effect: NoExecute
           operator: Exists
+        # Bound the blanket NoExecute toleration for a lost node: the
+        # taint manager uses the shortest tolerationSeconds of all matching
+        # tolerations, so these make the single replica move after 5 min
+        # instead of staying on an unreachable node until it is deleted.
+        - key: node.kubernetes.io/unreachable
+          effect: NoExecute
+          operator: Exists
+          tolerationSeconds: 300
+        - key: node.kubernetes.io/not-ready
+          effect: NoExecute
+          operator: Exists
+          tolerationSeconds: 300
       securityContext:
         runAsNonRoot: true
         seccompProfile:
