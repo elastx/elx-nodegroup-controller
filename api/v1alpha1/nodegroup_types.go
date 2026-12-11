@@ -35,6 +35,9 @@ type NodeGroupStatus struct {
 //+kubebuilder:object:root=true
 //+kubebuilder:subresource:status
 //+kubebuilder:resource:scope=Cluster
+// v1alpha1 stays served so existing manifests keep applying; clients get a
+// warning instead. Storage has been v1alpha2 since v0.4.
+//+kubebuilder:deprecatedversion:warning="k8s.elx.cloud/v1alpha1 NodeGroup is deprecated; use k8s.elx.cloud/v1alpha2"
 
 // NodeGroup is the Schema for the nodegroups API
 type NodeGroup struct {

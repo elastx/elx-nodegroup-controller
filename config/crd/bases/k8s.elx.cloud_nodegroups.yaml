@@ -14,7 +14,9 @@ spec:
     singular: nodegroup
   scope: Cluster
   versions:
-  - name: v1alpha1
+  - deprecated: true
+    deprecationWarning: k8s.elx.cloud/v1alpha1 NodeGroup is deprecated; use k8s.elx.cloud/v1alpha2
+    name: v1alpha1
     schema:
       openAPIV3Schema:
         description: NodeGroup is the Schema for the nodegroups API
@@ -79,7 +81,7 @@ spec:
           status:
             type: object
         type: object
-    served: false
+    served: true
     storage: false
     subresources:
       status: {}
@@ -114,9 +116,9 @@ spec:
                 type: object
                 x-kubernetes-validations:
                 - message: label keys must not use reserved kubernetes.io/, k8s.io/,
-                    node.kubernetes.io/, or node-role.kubernetes.io/ prefixes
+                    or node.kubernetes.io/ prefixes
                   rule: self.all(k, !k.startsWith('kubernetes.io/') && !k.startsWith('k8s.io/')
-                    && !k.startsWith('node.kubernetes.io/') && !k.startsWith('node-role.kubernetes.io/'))
+                    && !k.startsWith('node.kubernetes.io/'))
               members:
                 items:
                   type: string

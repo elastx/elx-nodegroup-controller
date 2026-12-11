@@ -257,7 +257,10 @@ var _ = Describe("NodeGroup controller", func() {
 			node := &corev1.Node{}
 			Expect(k8sClient.Get(context.Background(), types.NamespacedName{Name: "node2"}, node)).To(Succeed())
 			Expect(k8sClient.Delete(context.Background(), node)).To(Succeed())
-			Expect(k8sClient.Create(context.Background(), &nodes[1])).To(Succeed())
+			// Create a copy: Create writes resourceVersion back into its
+			// argument, and the shared fixture is created again by every
+			// later BeforeEach.
+			Expect(k8sClient.Create(context.Background(), nodes[1].DeepCopy())).To(Succeed())
 			Eventually(func() bool {
 				err := k8sClient.Get(context.Background(), types.NamespacedName{Name: "node2"}, node)
 				if err != nil {
