@@ -41,10 +41,10 @@ var _ = Describe("NodeGroup controller - extended", func() {
 
 	Context("nodeGroupNames dynamic discovery", func() {
 		var (
-			matchedNode1 corev1.Node
-			matchedNode2 corev1.Node
+			matchedNode1  corev1.Node
+			matchedNode2  corev1.Node
 			unmatchedNode corev1.Node
-			ng           v1alpha2.NodeGroup
+			ng            v1alpha2.NodeGroup
 		)
 
 		BeforeEach(func() {
@@ -288,10 +288,10 @@ var _ = Describe("NodeGroup controller - extended", func() {
 
 	Context("mixed members and nodeGroupNames", func() {
 		var (
-			explicitNode    corev1.Node
-			dynamicNode     corev1.Node
-			nonMemberNode   corev1.Node
-			ng              v1alpha2.NodeGroup
+			explicitNode  corev1.Node
+			dynamicNode   corev1.Node
+			nonMemberNode corev1.Node
+			ng            v1alpha2.NodeGroup
 		)
 
 		BeforeEach(func() {
